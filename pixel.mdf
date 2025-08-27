@@ -1,0 +1,26 @@
+-- Users Table
+create table users (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  email text unique not null,
+  created_at timestamp with time zone default now()
+);
+
+-- Events Table
+create table events (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  description text,
+  date timestamp with time zone not null,
+  city text,
+  created_by uuid not null references users(id) on delete cascade
+);
+
+-- RSVPs Table
+create table rsvps (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references users(id) on delete cascade,
+  event_id uuid not null references events(id) on delete cascade,
+  status text check (status in ('Yes','No','Maybe')) not null,
+  unique(user_id, event_id) -- prevents duplicate RSVPs for same event
+);
